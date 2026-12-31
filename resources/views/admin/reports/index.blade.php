@@ -101,31 +101,31 @@
         </div>
 
         <div class="relative overflow-x-auto">
-            {{-- Below md the rows stack into cards; same cells, so no duplicate inputs inside the bulk form. --}}
-            <table class="block min-w-full text-start md:table">
-                <thead class="hidden md:table-header-group">
+            {{-- Below xl the rows stack into cards; same cells, so no duplicate inputs inside the bulk form. --}}
+            <table class="block min-w-full text-start xl:table">
+                <thead class="hidden xl:table-header-group">
                     <tr class="border-b border-slate-200 bg-slate-50/80">
-                        <th scope="col" class="w-10 px-6 py-3">
+                        <th scope="col" class="w-10 px-3 py-3">
                             <input id="select-all" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-red-600 focus:ring-red-500">
                             <label for="select-all" class="sr-only">{{ __('admin.select_all') }}</label>
                         </th>
-                        <th scope="col" class="px-6 py-3 text-start text-xs font-semibold uppercase tracking-wide text-slate-500">{{ __('admin.report') }}</th>
-                        <th scope="col" class="px-6 py-3 text-start text-xs font-semibold uppercase tracking-wide text-slate-500">{{ __('admin.city') }}</th>
-                        <th scope="col" class="px-6 py-3 text-start text-xs font-semibold uppercase tracking-wide text-slate-500">{{ __('admin.date') }}</th>
-                        <th scope="col" class="px-6 py-3 text-start text-xs font-semibold uppercase tracking-wide text-slate-500">{{ __('admin.status') }}</th>
-                        <th scope="col" class="px-6 py-3 text-start text-xs font-semibold uppercase tracking-wide text-slate-500">{{ __('admin.confirmations') }}</th>
-                        <th scope="col" class="px-6 py-3 text-end text-xs font-semibold uppercase tracking-wide text-slate-500">{{ __('admin.actions') }}</th>
+                        <th scope="col" class="px-3 py-3 text-start text-xs font-semibold uppercase tracking-wide text-slate-500">{{ __('admin.report') }}</th>
+                        <th scope="col" class="px-3 py-3 text-start text-xs font-semibold uppercase tracking-wide text-slate-500">{{ __('admin.city') }}</th>
+                        <th scope="col" class="px-3 py-3 text-start text-xs font-semibold uppercase tracking-wide text-slate-500">{{ __('admin.date') }}</th>
+                        <th scope="col" class="px-3 py-3 text-start text-xs font-semibold uppercase tracking-wide text-slate-500">{{ __('admin.status') }}</th>
+                        <th scope="col" class="px-3 py-3 text-start text-xs font-semibold uppercase tracking-wide text-slate-500">{{ __('admin.confirmations') }}</th>
+                        <th scope="col" class="px-3 py-3 text-end text-xs font-semibold uppercase tracking-wide text-slate-500">{{ __('admin.actions') }}</th>
                     </tr>
                 </thead>
-                <tbody class="block divide-y divide-slate-100 md:table-row-group">
+                <tbody class="block divide-y divide-slate-100 xl:table-row-group">
                     @forelse($reports as $report)
-                        <tr class="grid grid-cols-[1rem_1fr_auto_auto] items-center gap-x-3 gap-y-2 px-4 py-3 transition-colors hover:bg-slate-50/60 md:table-row md:p-0">
-                            <td class="self-start pt-3.5 md:px-6 md:py-3.5">
+                        <tr class="grid grid-cols-[1rem_1fr_auto_auto] items-center gap-x-3 gap-y-2 px-4 py-3 transition-colors hover:bg-slate-50/60 xl:table-row xl:p-0">
+                            <td class="self-start pt-3.5 xl:px-3 xl:py-3.5">
                                 <input type="checkbox" name="report_ids[]" value="{{ $report->id }}"
                                        class="h-4 w-4 rounded border-slate-300 text-red-600 focus:ring-red-500">
                                 <span class="sr-only">{{ __('admin.select_name', ['name' => $report->title]) }}</span>
                             </td>
-                            <td class="col-span-3 min-w-0 md:px-6 md:py-3">
+                            <td class="col-span-3 min-w-0 xl:px-3 xl:py-3">
                                 @php($hasImage = $report->image && file_exists(storage_path('app/public/' . $report->image)))
                                 <a href="{{ route('admin.reports.show', $report) }}" class="group flex min-w-0 items-center gap-3">
                                     <span class="h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-slate-100 ring-1 ring-inset ring-slate-200">
@@ -138,18 +138,18 @@
                                         @endif
                                     </span>
                                     <span class="min-w-0">
-                                        <span class="block max-w-xs truncate text-sm font-medium text-slate-900 group-hover:text-red-700">{{ $report->title }}</span>
+                                        <span class="block max-w-xs truncate xl:max-w-[13rem] 2xl:max-w-xs text-sm font-medium text-slate-900 group-hover:text-red-700">{{ $report->title }}</span>
                                         <span class="block truncate text-xs text-slate-500"><span class="font-mono">#{{ str_pad((string) $report->id, 6, '0', STR_PAD_LEFT) }}</span> · {{ $report->category->display_name ?? '—' }}</span>
                                     </span>
                                 </a>
                             </td>
-                            <td class="col-start-2 md:px-6 md:py-3.5">
-                                <span class="text-xs text-slate-500 md:text-sm md:text-slate-600">{{ $report->city->display_name ?? '—' }}</span>
+                            <td class="col-start-2 xl:px-3 xl:py-3.5">
+                                <span class="text-xs text-slate-500 xl:text-sm xl:text-slate-600">{{ $report->city->display_name ?? '—' }}</span>
                             </td>
-                            <td class="col-span-2 whitespace-nowrap text-end md:px-6 md:py-3.5 md:text-start">
-                                <time class="text-xs text-slate-500 md:text-sm md:text-slate-600" datetime="{{ $report->created_at->toIso8601String() }}" title="{{ $report->created_at->format('d/m/Y H:i') }}">{{ $report->created_at->format('d/m/Y') }}</time>
+                            <td class="col-span-2 whitespace-nowrap text-end xl:px-3 xl:py-3.5 xl:text-start">
+                                <time class="text-xs text-slate-500 xl:text-sm xl:text-slate-600" datetime="{{ $report->created_at->toIso8601String() }}" title="{{ $report->created_at->format('d/m/Y H:i') }}">{{ $report->created_at->format('d/m/Y') }}</time>
                             </td>
-                            <td class="col-start-2 md:px-6 md:py-3.5">
+                            <td class="col-start-2 xl:px-3 xl:py-3.5">
                                 {{--
                                     No nested <form> here: this row sits inside the bulk form and
                                     nested forms are invalid HTML. The select posts on its own.
@@ -171,7 +171,7 @@
                                     @endforeach
                                 </select>
                             </td>
-                            <td class="md:px-6 md:py-3.5">
+                            <td class="xl:px-3 xl:py-3.5">
                                 <span @class([
                                     'inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold',
                                     'bg-amber-50 text-amber-700' => $report->likes_count > 0,
@@ -181,8 +181,8 @@
                                     {{ $report->likes_count ?? 0 }}
                                 </span>
                             </td>
-                            <td class="md:px-6 md:py-3.5">
-                                <div class="-me-2 flex items-center justify-end gap-1 md:me-0">
+                            <td class="xl:px-3 xl:py-3.5">
+                                <div class="-me-2 flex items-center justify-end gap-1 xl:me-0">
                                     <a href="{{ route('admin.reports.show', $report) }}"
                                        class="rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
                                        title="{{ __('admin.details') }}">
@@ -201,8 +201,8 @@
                             </td>
                         </tr>
                     @empty
-                        <tr class="block md:table-row">
-                            <td colspan="7" class="block px-6 py-16 text-center md:table-cell">
+                        <tr class="block xl:table-row">
+                            <td colspan="7" class="block px-6 py-16 text-center xl:table-cell">
                                 <svg class="mx-auto mb-3 h-10 w-10 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                 <p class="text-sm font-medium text-slate-600">{{ __('admin.reports_empty') }}</p>
                                 @if($currentStatus || $search || $categoryId || $cityId)
