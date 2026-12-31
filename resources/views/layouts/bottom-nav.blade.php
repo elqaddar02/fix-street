@@ -23,7 +23,7 @@
             ['route' => 'home', 'label' => __('nav.home'), 'icon' => 'home', 'active' => request()->routeIs('home')],
             ['route' => 'reports.index', 'label' => __('nav.all_reports_tab'), 'icon' => 'list', 'active' => request()->routeIs('reports.index', 'reports.show')],
             'new',
-            ['route' => 'dashboard', 'label' => __('nav.my_reports'), 'icon' => 'grid', 'active' => request()->routeIs('dashboard', 'reports.edit')],
+            ['route' => 'dashboard', 'label' => __('nav.my_reports_tab'), 'icon' => 'grid', 'active' => request()->routeIs('dashboard', 'reports.edit')],
             ['route' => 'profile.edit', 'label' => __('nav.profile_tab'), 'icon' => 'user', 'active' => request()->routeIs('profile.*')],
         ]
         : [
@@ -55,7 +55,7 @@
                            'text-gray-500 hover:text-gray-900' => ! $tab['active'],
                        ])>
                         <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="{{ $tab['active'] ? '2' : '1.6' }}" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icons[$tab['icon']] }}"/></svg>
-                        <span class="max-w-full truncate px-1">{{ $tab['label'] }}</span>
+                        <span class="max-w-full truncate">{{ $tab['label'] }}</span>
                     </a>
                 @endif
             </li>
