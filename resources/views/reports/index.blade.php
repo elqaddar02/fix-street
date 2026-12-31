@@ -192,6 +192,15 @@
                         });
                     }
                 },
+                // The Apply button and the page links sit below the list, so new
+                // results would arrive above the screen. Never scrolls down.
+                showResults() {
+                    const top = document.getElementById('results-container').getBoundingClientRect().top;
+                    const headroom = window.innerWidth >= 1024 ? 140 : 130;
+                    if (top >= headroom) return;
+                    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    window.scrollTo({ top: window.scrollY + top - headroom, behavior: calm ? 'auto' : 'smooth' });
+                },
                 async fetchReports(form = null, url = null) {
                     const loadingEl = document.getElementById('loading-indicator');
                     const container = document.getElementById('results-container');
@@ -227,6 +236,7 @@
                             if (data.summary) document.getElementById('reports-summary').innerHTML = data.summary;
                             window.history.pushState({}, '', fetchUrl);
                             this.bindPagination();
+                            this.showResults();
                         }
                     } catch (err) {
                         console.error('Error fetching reports:', err);
