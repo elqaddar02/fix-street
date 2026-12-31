@@ -59,6 +59,7 @@ class ReportLocationConsistencyTest extends TestCase
         $user = User::factory()->create();
         $category = Category::first();
         $marrakech = City::where('name', 'Marrakech')->first();
+        $marrakech->update(['active' => true]);
 
         $response = $this->actingAs($user)->post('/reports', [
             'title' => 'City-only report',

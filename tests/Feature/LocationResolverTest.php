@@ -56,6 +56,8 @@ class LocationResolverTest extends TestCase
     {
         $this->seed();
 
+        City::where('name', 'Marrakech')->update(['active' => true]);
+
         $resolved = app(LocationResolver::class)->resolve(31.6295, -7.9811); // Marrakech
 
         $marrakech = City::where('name', 'Marrakech')->first();
@@ -90,7 +92,7 @@ class LocationResolverTest extends TestCase
     {
         $this->seed();
 
-        $resolved = app(LocationResolver::class)->resolve(34.025, -6.822); // inside Salé
+        $resolved = app(LocationResolver::class)->resolve(34.0331, -6.8203); // inside Salé
 
         if ($resolved['quartier_id'] !== null) {
             $quartier = Quartier::find($resolved['quartier_id']);
