@@ -32,11 +32,26 @@
                     </div>
                 </div>
 
-                @if($isOwner && $report->status === 'OPEN')
-                    <a href="{{ route('reports.edit', $report) }}" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm font-semibold text-gray-700 shadow-sm transition-colors hover:bg-gray-50">
-                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125"/></svg>
-                        {{ __('dashboard.actions.edit') }}
-                    </a>
+                @if($isOwner)
+                    <div class="flex shrink-0 items-center gap-2">
+                        @if($report->status === 'OPEN')
+                            <a href="{{ route('reports.edit', $report) }}" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm font-semibold text-gray-700 shadow-sm transition-colors hover:bg-gray-50">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125"/></svg>
+                                {{ __('dashboard.actions.edit') }}
+                            </a>
+                        @endif
+                        {{-- A resolved report, or one in a case file, is part of the record. --}}
+                        @if($report->deletableByReporter())
+                            <form method="POST" action="{{ route('reports.destroy', $report) }}" onsubmit="return confirm(@js(__('dashboard.confirm.delete_report')))">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm font-semibold text-rose-600 shadow-sm transition-colors hover:bg-rose-50">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    {{ __('dashboard.actions.delete') }}
+                                </button>
+                            </form>
+                        @endif
+                    </div>
                 @endif
             </div>
         </header>
