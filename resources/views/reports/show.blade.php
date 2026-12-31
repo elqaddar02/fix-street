@@ -58,8 +58,10 @@
 
         @php
             $userHasLiked = auth()->check() && auth()->user()->likedReports()->where('report_id', $report->id)->exists();
-            // The reporter and moderators see the count but can't add to it.
-            $mayNotConfirm = $isOwner || (auth()->user()?->is_admin ?? false);
+            $isResolved = $report->status === 'RESOLVED';
+            // A solved problem isn't "still there", and the reporter and
+            // moderators can't confirm: they see the count without a button.
+            $mayNotConfirm = $isResolved || $isOwner || (auth()->user()?->is_admin ?? false);
             // Only a verified account can confirm; others are sent to sign in or to check their email.
             $canConfirm = ! $mayNotConfirm && auth()->check() && auth()->user()->hasVerifiedEmail();
             $guestConfirmUrl = auth()->check() ? route('verification.notice') : route('login.redirect', ['intended' => url()->current()]);
@@ -132,7 +134,7 @@
                     Desktop only; phones get the sticky bar below.
                 --}}
                 <section class="{{ $card }} hidden p-5 sm:p-6 lg:block">
-                    <p class="text-sm text-gray-500">{{ __('report.confirm_hint') }}</p>
+                    <p class="text-sm text-gray-500">{{ __($isResolved ? 'report.resolved_note' : 'report.confirm_hint') }}</p>
                     @if($canConfirm)
                         <div x-data="reportLike({{ $report->id }}, @js($userHasLiked), {{ $report->likes_count ?? 0 }})" class="mt-4">
                             <button type="button" @click="toggle()" :disabled="loading"
@@ -149,7 +151,7 @@
                         <p class="mt-4 text-center text-sm font-medium text-gray-700">
                             {{ trans_choice('report.confirmations_count', $report->likes_count ?? 0, ['count' => $report->likes_count ?? 0]) }}
                         </p>
-                        @if($isOwner)
+                        @if($isOwner && ! $isResolved)
                             <p class="mt-1 text-center text-xs text-gray-500">{{ __('report.own_report_note') }}</p>
                         @endif
                     @else
@@ -222,7 +224,9 @@
         @elseif($mayNotConfirm)
             <div class="min-w-0">
                 <p class="truncate text-sm font-medium text-gray-900">{{ trans_choice('report.confirmations_count', $report->likes_count ?? 0, ['count' => $report->likes_count ?? 0]) }}</p>
-                @if($isOwner)
+                @if($isResolved)
+                    <p class="truncate text-xs text-gray-500">{{ __('report.resolved_note') }}</p>
+                @elseif($isOwner)
                     <p class="truncate text-xs text-gray-500">{{ __('report.own_report_note') }}</p>
                 @endif
             </div>

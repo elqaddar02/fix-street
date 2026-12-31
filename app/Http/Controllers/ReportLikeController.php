@@ -27,6 +27,15 @@ class ReportLikeController extends Controller
                 : redirect()->back()->with('error', $message);
         }
 
+        // "Still there" makes no sense once the problem is solved; the count is history.
+        if ($report->status === 'RESOLVED') {
+            $message = __('report.confirm_resolved');
+
+            return $request->expectsJson()
+                ? response()->json(['message' => $message], 403)
+                : redirect()->back()->with('error', $message);
+        }
+
         // Check if user has already liked this report
         $like = $report->likes()->where('user_id', $user->id)->first();
 

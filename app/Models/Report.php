@@ -75,4 +75,10 @@ class Report extends Model
         return $this->belongsToMany(User::class, 'report_likes', 'report_id', 'user_id')
                     ->withTimestamps();
     }
+
+    /** Resolved reports and reports in a case file are part of the record. */
+    public function deletableByReporter(): bool
+    {
+        return ! $this->dossier_id && $this->status !== 'RESOLVED';
+    }
 }

@@ -235,8 +235,8 @@
                                             <span class="sr-only">{{ __('dashboard.actions.edit') }}</span>
                                         </a>
                                         @endif
-                                        {{-- A report in a case file is evidence and cannot be deleted. --}}
-                                        @unless($report->dossier_id)
+                                        {{-- A resolved report, or one in a case file, is part of the record. --}}
+                                        @if($report->deletableByReporter())
                                         <form method="POST" action="{{ route('reports.destroy', $report) }}" onsubmit="return confirm(@js(__('dashboard.confirm.delete_report')))">
                                             @csrf
                                             @method('DELETE')
@@ -245,7 +245,7 @@
                                                 <span class="sr-only">{{ __('dashboard.actions.delete') }}</span>
                                             </button>
                                         </form>
-                                        @endunless
+                                        @endif
                                     </div>
                                 </div>
                             </div>

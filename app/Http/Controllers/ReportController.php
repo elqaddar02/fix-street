@@ -297,6 +297,11 @@ class ReportController extends Controller
             abort(403, 'This report is part of a case and can no longer be deleted.');
         }
 
+        // What was fixed stays on record; an admin can still remove it.
+        if (! $report->deletableByReporter()) {
+            abort(403, __('report.cannot_delete_resolved'));
+        }
+
         $this->uploads->delete($report->image);
 
         $report->delete();
