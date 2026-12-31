@@ -50,7 +50,8 @@
             </main>
 
             @isset($stickyBar)
-                <div class="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-gray-200 bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
+                {{-- More room below than above: the tab bar's "+" sticks out 20px over it. --}}
+                <div class="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-gray-200 bg-white/95 px-4 pb-5 pt-2 backdrop-blur lg:hidden">
                     {{ $stickyBar }}
                 </div>
             @endisset
