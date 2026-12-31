@@ -560,6 +560,7 @@
     "admin.select_all": "Tout sélectionner",
     "admin.name": "Nom",
     "admin.name_ar": "Nom (Arabe)",
+    "admin.name_en": "Nom (Anglais)",
     "admin.name_fr": "Nom (Français)",
     "admin.name_ar_short": "Nom AR",
     "admin.email": "Email",

@@ -15,9 +15,18 @@
 
             <!-- Name -->
             <div>
-                <label for="name" class="block text-sm font-medium text-slate-700 mb-2">{{ __('admin.name_fr') }}</label>
+                <label for="name" class="block text-sm font-medium text-slate-700 mb-2">{{ __('admin.name_en') }}</label>
                 <input type="text" id="name" name="name" required value="{{ old('name') }}" class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent @error('name') border-red-500 @enderror">
                 @error('name')
+                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <!-- Name French -->
+            <div>
+                <label for="name_fr" class="block text-sm font-medium text-slate-700 mb-2">{{ __('admin.name_fr') }}</label>
+                <input type="text" id="name_fr" name="name_fr" value="{{ old('name_fr') }}" class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent @error('name_fr') border-red-500 @enderror">
+                @error('name_fr')
                     <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
             </div>

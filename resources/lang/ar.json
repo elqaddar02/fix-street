@@ -549,6 +549,7 @@
     "admin.select_all": "تحديد الكل",
     "admin.name": "الاسم",
     "admin.name_ar": "الاسم (بالعربية)",
+    "admin.name_en": "الاسم (بالإنجليزية)",
     "admin.name_fr": "الاسم (بالفرنسية)",
     "admin.name_ar_short": "الاسم بالعربية",
     "admin.email": "البريد الإلكتروني",

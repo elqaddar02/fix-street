@@ -67,15 +67,14 @@ class DashboardController extends Controller
             ? round(($resolvedReports / $totalReports) * 100)
             : 0;
 
-        // Reports by category
-        $reportsByCategory = Report::select('categories.name')
-            ->join('categories', 'reports.category_id', '=', 'categories.id')
-            ->groupBy('categories.name')
-            ->selectRaw('COUNT(*) as count')
-            ->orderBy('count', 'desc')
+        // Reports by category, named in the page's language.
+        $reportsByCategory = Category::withCount('reports')
+            ->orderByDesc('reports_count')
             ->limit(8)
-            ->pluck('count', 'name')
-            ->toArray();
+            ->get()
+            ->filter(fn ($category) => $category->reports_count > 0)
+            ->mapWithKeys(fn ($category) => [$category->display_name => $category->reports_count])
+            ->all();
 
         // Reports by city
         $reportsByCity = Report::select('cities.name')
