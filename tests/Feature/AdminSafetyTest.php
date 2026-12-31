@@ -130,4 +130,25 @@ class AdminSafetyTest extends TestCase
         $this->actingAs($this->admin())->get(route('reports.create'))->assertRedirect(route('admin.dashboard'));
         $this->actingAs($this->admin())->post(route('reports.store'), [])->assertForbidden();
     }
+
+    /**
+     * Browsers drop a form nested in another one and merge its fields into the
+     * outer form. On the category page that made Save send Delete's request.
+     */
+    public function test_no_admin_edit_page_nests_a_form_inside_another(): void
+    {
+        $category = Category::create(['name' => 'Roads', 'name_ar' => 'الطرق']);
+        $city = City::create(['name' => 'Rabat', 'active' => true]);
+
+        foreach ([route('admin.categories.edit', $category), route('admin.cities.edit', $city), route('admin.categories.index'), route('admin.cities.index')] as $url) {
+            $html = $this->actingAs($this->admin())->get($url)->assertOk()->getContent();
+            preg_match_all('/<form\b|<\/form>/', $html, $tags);
+
+            $open = false;
+            foreach ($tags[0] as $tag) {
+                $this->assertNotSame($open, $tag !== '</form>', "Nested form on {$url}");
+                $open = $tag !== '</form>';
+            }
+        }
+    }
 }
