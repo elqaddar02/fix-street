@@ -30,7 +30,12 @@ class UserController extends Controller
     {
         $user->loadCount('reports');
 
-        return view('admin.users.show', compact('user'));
+        $reports = $user->reports()
+            ->with(['category', 'city'])
+            ->latest()
+            ->paginate(10);
+
+        return view('admin.users.show', compact('user', 'reports'));
     }
 
     public function updateStatus(Request $request, User $user)
