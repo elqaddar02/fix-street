@@ -195,7 +195,8 @@
                             <h2 class="{{ $cardTitle }}">{{ __('Location') }}</h2>
                             <span class="text-xs tabular-nums text-gray-500" dir="ltr">{{ number_format($report->latitude, 4) }}, {{ number_format($report->longitude, 4) }}</span>
                         </div>
-                        <div id="report-map" class="mt-4 h-56 w-full border-t border-gray-200" data-lat="{{ $report->latitude }}" data-lng="{{ $report->longitude }}"></div>
+                        {{-- Isolated so Leaflet's layers can't cover the header, menu or bottom bars. --}}
+                        <div id="report-map" class="mt-4 h-56 w-full border-t border-gray-200" style="isolation: isolate" data-lat="{{ $report->latitude }}" data-lng="{{ $report->longitude }}"></div>
                     </section>
                 @endif
             </aside>

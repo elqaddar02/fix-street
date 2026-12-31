@@ -193,7 +193,8 @@
 
             <p id="location-area" class="mt-3 hidden text-sm text-gray-500"></p>
 
-            <div id="map" class="mt-4 h-80 w-full rounded-lg border border-gray-200"></div>
+            {{-- Leaflet's layers use z-indexes up to 1000: isolated, they can't cover the header, menu or tab bar. --}}
+            <div id="map" class="mt-4 h-80 w-full rounded-lg border border-gray-200" style="isolation: isolate"></div>
 
             <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end">
                 <button type="button" id="use-location-btn" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-gray-700 shadow-sm transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500">

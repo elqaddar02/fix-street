@@ -115,4 +115,19 @@ class MobileE2EFixesTest extends TestCase
         $this->assertStringContainsString('aria-label="' . __('nav.main') . '"', $content);
         $this->assertStringContainsString(route('reports.create'), $content);
     }
+
+    public function test_maps_cannot_cover_the_fixed_navigation(): void
+    {
+        // Leaflet stacks its layers above the header, the open menu and the
+        // tab bar unless the map has a stacking context of its own.
+        $user = User::factory()->create();
+        $report = $this->makeReport($user);
+        $report->update(['latitude' => 34.0477, 'longitude' => -6.7851]);
+
+        foreach ([route('reports.create') => 'map', route('reports.show', $report) => 'report-map'] as $url => $id) {
+            $content = $this->actingAs($user)->get($url)->assertOk()->getContent();
+
+            $this->assertMatchesRegularExpression('/<div id="' . $id . '"[^>]*isolation: isolate/', $content);
+        }
+    }
 }
