@@ -122,6 +122,7 @@
         'status_saved' => __('admin.js_status_saved'),
         'status_set' => __('admin.js_status_set'),
         'status_failed' => __('admin.js_status_failed'),
+        'prompt_rejection_reason' => __('prompt_rejection_reason'),
         'reports' => __('admin.reports'),
         'total' => __('admin.total'),
     ];
