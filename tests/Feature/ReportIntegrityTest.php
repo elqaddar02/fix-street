@@ -152,6 +152,7 @@ class ReportIntegrityTest extends TestCase
         // The reporter sees the count and a note, not a button.
         $this->actingAs($owner)->get(route('reports.show', $report))
             ->assertSee(__('report.own_report_note'))
+            ->assertDontSee(__('report.confirm_hint'))
             ->assertDontSee('x-data="reportLike(', false);
     }
 
