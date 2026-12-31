@@ -61,17 +61,18 @@
     ];
 @endphp
 
-<div class="space-y-6">
+{{-- On phones and tablets the newest reports come first: they are what an admin opens this page for. --}}
+<div class="flex flex-col gap-6">
 
-    <div>
+    <div class="max-lg:order-1">
         <h2 class="text-2xl font-bold tracking-tight">{{ __('admin.overview') }}</h2>
         <p class="mt-1 text-sm text-slate-500">{{ __('admin.dashboard_intro') }}</p>
     </div>
 
     {{-- Stat cards --}}
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="grid grid-cols-2 gap-3 max-lg:order-3 sm:gap-4 xl:grid-cols-4">
         @foreach($cards as $card)
-            <div class="rounded-xl border border-slate-200 bg-white p-5 transition-shadow hover:shadow-sm">
+            <div class="rounded-xl border border-slate-200 bg-white p-4 transition-shadow hover:shadow-sm sm:p-5">
                 <div class="flex items-start justify-between">
                     <span class="flex h-10 w-10 items-center justify-center rounded-lg {{ $card['ring'] }}">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -107,7 +108,7 @@
     </div>
 
     {{-- Activity + status --}}
-    <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+    <div class="grid grid-cols-1 gap-4 max-lg:order-4 lg:grid-cols-3">
         <div class="rounded-xl border border-slate-200 bg-white p-6 lg:col-span-2">
             <div class="mb-2 flex items-baseline justify-between">
                 <div>
@@ -144,8 +145,8 @@
     </div>
 
     {{-- Categories + recent --}}
-    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div class="rounded-xl border border-slate-200 bg-white p-6">
+    <div class="contents gap-4 lg:grid lg:grid-cols-2">
+        <div class="rounded-xl border border-slate-200 bg-white p-6 max-lg:order-5">
             <h3 class="text-sm font-semibold">{{ __('admin.top_categories') }}</h3>
             <p class="mb-2 text-xs text-slate-500">{{ __('admin.volume_by_category') }}</p>
             @if(count($reportsByCategory))
@@ -155,7 +156,7 @@
             @endif
         </div>
 
-        <div class="rounded-xl border border-slate-200 bg-white p-6">
+        <div class="rounded-xl border border-slate-200 bg-white p-6 max-lg:order-2">
             <div class="mb-4 flex items-center justify-between">
                 <h3 class="text-sm font-semibold">{{ __('admin.latest_reports') }}</h3>
                 <a href="{{ route('admin.reports.index') }}" class="text-xs font-semibold text-red-600 hover:text-red-700">{{ __('admin.see_all') }}</a>
@@ -163,7 +164,7 @@
 
             <ul class="divide-y divide-slate-100">
                 @forelse($latestReports as $report)
-                    <li>
+                    <li @class(['max-lg:hidden' => $loop->index >= 5])>
                         <a href="{{ route('admin.reports.show', $report) }}" class="-mx-2 flex items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-slate-50">
                             <div class="min-w-0 flex-1">
                                 <p class="truncate text-sm font-medium">{{ $report->title }}</p>
@@ -182,7 +183,7 @@
     </div>
 
     {{-- Newest members --}}
-    <div class="rounded-xl border border-slate-200 bg-white p-6">
+    <div class="max-lg:order-6 rounded-xl border border-slate-200 bg-white p-6">
         <div class="mb-4 flex items-center justify-between">
             <h3 class="text-sm font-semibold">{{ __('admin.new_members') }}</h3>
             <a href="{{ route('admin.users.index') }}" class="text-xs font-semibold text-red-600 hover:text-red-700">{{ __('admin.see_all') }}</a>
