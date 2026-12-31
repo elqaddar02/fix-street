@@ -2,6 +2,8 @@
     $title = $report->title . ' - Madinup';
 
     $hasImage = $report->image && file_exists(storage_path('app/public/' . $report->image));
+    $shareText = collect([$report->category?->display_name, $report->city?->display_name])->filter()->join(' · ')
+        . '. ' . __($report->status === 'RESOLVED' ? 'report.resolved_note' : 'report.confirm_hint');
     $isOwner = auth()->id() === $report->user_id;
     $districtName = $report->district ? (app()->getLocale() === 'ar' ? $report->district->name_ar : $report->district->name_fr) : null;
     $quartierName = $report->quartier ? (app()->getLocale() === 'ar' ? $report->quartier->name_ar : $report->quartier->name_fr) : null;
@@ -11,7 +13,7 @@
     $cardTitle = 'text-base font-semibold text-gray-900';
 @endphp
 
-<x-app-layout :title="$title">
+<x-app-layout :title="$title" :description="$shareText" :image="$hasImage ? asset('storage/' . $report->image) : null">
     <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <header class="mb-6">
             <a href="{{ route('reports.index') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 transition-colors hover:text-gray-900">
