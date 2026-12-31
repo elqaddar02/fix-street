@@ -54,7 +54,7 @@ class DashboardPresentationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        foreach (['fr' => 'Nouveau signalement', 'ar' => 'إبلاغ جديد'] as $locale => $label) {
+        foreach (['fr' => 'Nouveau signalement', 'ar' => 'بلاغ جديد'] as $locale => $label) {
             App::setLocale($locale);
             $this->actingAs($user)->get(route('dashboard'))->assertOk()->assertSee($label);
         }
