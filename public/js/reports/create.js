@@ -256,6 +256,14 @@ function applyResolvedLocation(lat, lng, source) {
     const requestId = ++resolveRequestId;
     const areaEl = document.getElementById('location-area');
 
+    // The pin was moved on the map or by the device: the area must follow it.
+    // Cleared straight away, so a form sent before the answer arrives (or when
+    // it never does) lets the server work the area out from the pin.
+    // Not for 'select' (the pin followed the citizen's choice) or 'restore'.
+    if (['click', 'drag', 'gps'].includes(source)) {
+        clearChosenArea();
+    }
+
     if (locationMode === 'manual' && areaEl) {
         areaEl.textContent = window.reportConfig.translations.checkingArea;
         areaEl.classList.remove('hidden');
@@ -297,9 +305,17 @@ function applyResolvedLocation(lat, lng, source) {
                 return;
             }
 
-            // Manual mode: suggest, never force. The suggestion line always
-            // reflects the pin; the selects only follow it if the citizen
-            // hasn't already made their own choice.
+            // The pin sits where the chosen (or already saved) area put it.
+            // The lookup is by nearest known place, so near a border it can
+            // name the neighbour: the choice stands, without a second opinion.
+            if (['select', 'restore'].includes(source) && districtSelect?.value) {
+                if (areaEl) areaEl.classList.add('hidden');
+                return;
+            }
+
+            // Manual mode. The suggestion line always reflects the pin; the
+            // selects follow it too, unless the citizen picked an area after
+            // the pin was last moved (then the pin followed that choice).
             lastResolved = resolved;
             if (areaEl) {
                 const parts = [data.city, data.district, data.quartier].filter(Boolean);
@@ -539,6 +555,11 @@ function requestDeviceLocation({ silent = false } = {}) {
 
     navigator.geolocation.getCurrentPosition(
         function (position) {
+            // Asked for in the background: don't move a pin placed meanwhile.
+            if (silent && document.getElementById('latitude')?.value) {
+                restoreButton();
+                return;
+            }
             setLocation(position.coords.latitude, position.coords.longitude, 'gps');
             setLocationStatus('gps', window.reportConfig.translations.locatedFromDevice);
             restoreButton();
@@ -576,8 +597,9 @@ if (useLocationBtn) {
 // Restored as-is from the original manual flow (this is the fallback the
 // citizen falls back to when no photo GPS is available, and it must keep
 // working exactly like it did before this feature existed) — with one
-// addition: picking anything by hand sets userEditedManualSelects so a
-// later device-GPS/map suggestion doesn't clobber a deliberate choice.
+// addition: picking anything by hand sets userEditedManualSelects, so the
+// area looked up for that pin doesn't replace a deliberate choice. Moving the
+// pin afterwards clears it: the saved area always matches the pin.
 const citySelect = document.getElementById('city_id');
 const districtSelect = document.getElementById('district_id');
 const quartierSelect = document.getElementById('quartier_id');
@@ -654,6 +676,16 @@ function refreshDistrictOptions(cityId, selectedDistrictId = '', selectedQuartie
         : '';
     districtSelect.disabled = !cityId;
     refreshQuartierOptions(districtSelect.value, selectedQuartierId);
+}
+
+// Drops a district/quartier that belonged to an earlier pin position. The city
+// stays: it is required, and the server refuses a pin outside it.
+function clearChosenArea() {
+    userEditedManualSelects = false;
+    lastResolved = { city_id: null, district_id: null, quartier_id: null };
+    if (autoDistrictIdInput) autoDistrictIdInput.value = '';
+    if (autoQuartierIdInput) autoQuartierIdInput.value = '';
+    if (citySelect) refreshDistrictOptions(citySelect.value);
 }
 
 // Suggests a city/district/quartier without overriding a deliberate pick —
