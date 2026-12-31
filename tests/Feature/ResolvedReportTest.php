@@ -74,4 +74,16 @@ class ResolvedReportTest extends TestCase
         $this->assertModelExists($resolved);
         $this->assertModelMissing($open);
     }
+
+    public function test_the_report_page_offers_delete_only_where_it_is_allowed(): void
+    {
+        $open = $this->report('OPEN');
+        $resolved = $this->report('RESOLVED');
+        $button = fn (Report $report) => 'action="' . route('reports.destroy', $report) . '"';
+
+        $this->get(route('reports.show', $open))->assertDontSee($button($open), false);
+        $this->actingAs(User::factory()->create())->get(route('reports.show', $open))->assertDontSee($button($open), false);
+        $this->actingAs($this->owner)->get(route('reports.show', $open))->assertSee($button($open), false);
+        $this->actingAs($this->owner)->get(route('reports.show', $resolved))->assertDontSee($button($resolved), false);
+    }
 }
