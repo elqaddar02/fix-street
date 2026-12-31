@@ -15,7 +15,7 @@
     }
 @endphp
 
-<x-app-layout>
+<x-app-layout :title="$title">
 
     <div class="py-6 lg:py-8">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

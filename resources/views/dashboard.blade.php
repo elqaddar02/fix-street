@@ -39,7 +39,7 @@
     $module = 'flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-[0_3px_12px_rgba(17,24,39,0.04)] sm:p-5';
 @endphp
 
-<x-app-layout>
+<x-app-layout :title="$title">
     <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <header class="flex flex-col gap-4 border-b border-gray-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
             <div class="min-w-0">

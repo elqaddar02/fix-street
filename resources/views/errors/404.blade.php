@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="__('errors.not_found_title') . ' - Madinup'">
     <div class="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 lg:px-8">
         <p class="text-sm font-semibold text-red-700">404</p>
         <h1 class="mt-3 text-2xl font-semibold tracking-tight text-gray-900">{{ __('errors.not_found_title') }}</h1>
