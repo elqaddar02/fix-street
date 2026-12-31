@@ -1,143 +1,101 @@
-# Deploying Madinup to Production
+# Putting Madinup online
 
-> **Stack:** Hetzner Cloud VPS (CX22) · Ubuntu 24.04 · Coolify · Cloudflare Full Strict SSL
+**Setup:** one Hetzner Cloud server, with [Coolify](https://coolify.io) running the site and its MySQL database.
+Coolify builds the site from the `Dockerfile` in this repository.
 
----
+| Part | Choice |
+|------|--------|
+| Server | Hetzner CX23 (2 vCPU, 4 GB, 40 GB), Ubuntu 24.04 |
+| Site | `Dockerfile`: nginx and PHP 8.3, port 8080 |
+| Database | MySQL 8, created in Coolify |
+| Photos | A Coolify volume on `/var/www/html/storage/app` |
+| Email | Any SMTP service, port 587 (Hetzner blocks 25 and 465 by default) |
 
-## 1. Infrastructure Overview
-
-| Component | Choice | Notes |
-|-----------|--------|-------|
-| VPS | Hetzner CX22 | 2 vCPU, 4 GB RAM, 40 GB NVMe — plenty for early traffic |
-| PaaS layer | Coolify (self-hosted) | Zero-downtime deploys, env management, reverse proxy |
-| Reverse proxy | Caddy (bundled with Coolify) | Auto-TLS from Let's Encrypt or Cloudflare origin cert |
-| CDN / DNS | Cloudflare (proxied) | Full Strict mode; hides VPS IP |
-| Database | MySQL 8 container (Coolify) | Or a managed DB like Hetzner Managed MySQL |
-| Queue | Laravel Horizon (Redis) | Coolify runs it as a separate process |
-| Storage | Local disk + `storage:link` | Upgrade to S3-compatible later if needed |
+There is no queue worker, Redis or cron job to set up: the site doesn't use them.
 
 ---
 
-## 2. Cloudflare Setup
+## 1. Server
 
-1. Add your domain → **DNS** tab → `A` record pointing to your VPS IP, **Proxied (orange cloud)**.
-2. **SSL/TLS** → Overview → set mode to **Full (strict)**.
-3. Create a **Cloudflare Origin Certificate** (15-year) and download `cert.pem` + `key.pem`.
-4. Upload these certs to Coolify's **SSL** section for the application.
+1. Create the server, with **Backups** switched on (see section 6).
+2. Install Coolify over SSH, then open `http://<server-ip>:8000` straight away and create its account:
+   ```bash
+   curl -fsSL https://cdn.coollabs.io/coolify/install.sh | bash
+   ```
+3. Point the domain's `A` record at the server's IP address.
 
-> The app already has `trustProxies(at: '*')` in `bootstrap/app.php` so Cloudflare IPs are trusted correctly.
+## 2. Database
 
----
+In Coolify, add a **MySQL 8** database with the name `madinup_production` and the user `madinup_user`.
+Keep it private: don't give it a public port.
 
-## 3. Coolify Application Setup
+**Start with an empty database.** Don't import the one from a development PC: it holds trial reports and test accounts.
 
-1. **New Resource → Dockerfile / Git repository** — point to your GitHub repo.
-2. Set **Build Pack** to `nixpacks` or use a custom `Dockerfile` (see below).
-3. Add all environment variables from `.env.production.example` (rename it to `.env` on the server via Coolify's secret editor).
-4. Set **Port** to `8000` (or whatever your web server listens on).
-5. Enable **Auto-deploy on push** for your production branch (`main`).
+## 3. Site
 
----
+1. Add a resource from this GitHub repository, branch `main`, build pack **Dockerfile**.
+2. Set **Ports Exposes** to `8080` and the domain to `https://yourdomain.com`. Coolify gets the HTTPS certificate.
+   HTTPS is required: phones refuse to share their position with a site that doesn't have it.
+3. **Before the first deploy**, open **Persistent Storage** and add a **Volume Mount** with the destination path:
+   ```
+   /var/www/html/storage/app
+   ```
+   Without it, every citizen photo is lost at the next deploy.
+4. Copy `.env.production.example` into the environment variables and fill in the blanks:
+   - `APP_KEY`: a new one, made with `php artisan key:generate --show`. Never change it afterwards.
+   - `APP_URL`: the real address, with `https://`.
+   - `DB_HOST`, `DB_PASSWORD`: from the database's page in Coolify.
+   - `MAIL_*`: from the mail service. Without them nobody can confirm a sign-up.
+   - `CONTACT_EMAIL`: who receives the contact form.
+5. Deploy. Each time the site starts, it updates its database tables and caches its settings by itself.
 
-## 4. Required Environment Variables
+> Never reuse passwords or the `APP_KEY` from the old InfinityFree site. Its settings file was once
+> uploaded to a public folder.
 
-Copy `.env.production.example` to Coolify's environment editor and fill in:
+## 4. First start only
 
-```ini
-APP_NAME=Madinup
-APP_ENV=production
-APP_DEBUG=false
-APP_URL=https://yourdomain.com
-
-DB_HOST=127.0.0.1          # or Coolify MySQL service hostname
-DB_PORT=3306
-DB_DATABASE=madinup
-DB_USERNAME=madinup_user
-DB_PASSWORD=<strong-password>
-
-MAIL_MAILER=smtp
-MAIL_HOST=smtp.mailgun.org  # or Resend / Brevo / SES
-MAIL_PORT=587
-MAIL_USERNAME=<key>
-MAIL_PASSWORD=<secret>
-MAIL_ENCRYPTION=tls
-MAIL_FROM_ADDRESS=noreply@yourdomain.com
-MAIL_FROM_NAME="Madinup"
-
-SESSION_DRIVER=database
-SESSION_SECURE_COOKIE=true
-SESSION_SAME_SITE=lax
-
-QUEUE_CONNECTION=redis
-REDIS_HOST=127.0.0.1
-
-CACHE_STORE=redis
-```
-
----
-
-## 5. Deploy Script
-
-The file `deploy/deploy.sh` is the canonical deploy script. Coolify can call it as a post-deploy hook, or you can run it manually over SSH:
+In the site's **Terminal** in Coolify:
 
 ```bash
-ssh user@your-vps-ip
-cd /var/www/madinup
-bash deploy/deploy.sh
+php artisan db:seed --force      # categories, cities, Salé's districts
+php artisan app:create-admin     # asks for the name, email and password
 ```
 
-What it does, in order:
-1. `php artisan down` — maintenance mode
-2. `composer install --no-dev --optimize-autoloader`
-3. `npm ci && npm run build` — Vite production build
-4. `php artisan migrate --force`
-5. `php artisan storage:link`
-6. Config / route / view cache
-7. `php artisan queue:restart`
-8. `php artisan up`
+Only Salé is switched on. Open another city from the admin once its districts are filled in.
+
+## 5. Check before telling people
+
+- [ ] The site opens in French, over `https://`
+- [ ] The admin can sign in, and there are no reports
+- [ ] A real sign-up receives its confirmation email (look in spam too)
+- [ ] "Forgot password" sends its email
+- [ ] The contact form arrives at `CONTACT_EMAIL`
+- [ ] On a phone: take a photo, share the position, send a report
+- [ ] Redeploy, then check that the report's photo is still there
+- [ ] A link sent on WhatsApp shows its preview
+- [ ] Delete the test report
+
+## 6. Backups
+
+Use both. The first covers everything, photos included; the second lets you go back without touching the server.
+
+1. **Whole server, daily:** Hetzner console → server → **Backups** → enable. Hetzner keeps the last seven days.
+   This includes the photo volume, which is on the server's own disk. It would not include a separately
+   attached Hetzner Volume.
+2. **Database, daily:** Coolify → database → **Backups** → **+ Add** → `daily`, keep 14. Add an S3 storage and
+   turn on **Enable S3**, so that a copy exists outside the server.
+
+Try a restore once before launch, and again from time to time: a backup nobody has restored is only a hope.
+
+## 7. Updates and going back
+
+- **Update:** merge into `main`, then press **Deploy** in Coolify, or turn on automatic deploys.
+- **Go back:** Coolify → the site → **Deployments** or **Rollback** → pick the previous one. This brings back the
+  code only. Database changes stay, so restore a backup too if an update damaged data.
 
 ---
 
-## 6. First-Time Server Setup (Hetzner CX22, Ubuntu 24.04)
+`deploy/deploy.sh` is for a server without Coolify. The GitHub workflow "Deploy Laravel to InfinityFree" belongs to
+the old host: don't run it.
 
-```bash
-# Install Coolify
-curl -fsSL https://cdn.coollabs.io/coolify/install.sh | bash
-
-# Coolify UI is at http://<VPS-IP>:8000 — set up via browser
-# Then add your GitHub repo as a new resource
-```
-
-The Coolify installer handles: Docker, Caddy, Redis, and optional MySQL.
-
----
-
-## 7. Checklist Before Going Live
-
-- [ ] `APP_DEBUG=false` in production env
-- [ ] `SESSION_SECURE_COOKIE=true`
-- [ ] Cloudflare SSL mode: **Full (strict)**
-- [ ] Run `php artisan key:generate` once and store `APP_KEY` safely
-- [ ] `php artisan storage:link` has been executed
-- [ ] Database seeded with required data (`php artisan db:seed --class=ProductionSeeder` if exists)
-- [ ] Queue worker running (`php artisan queue:work` or Horizon)
-- [ ] Cron job for Laravel scheduler:
-  ```
-  * * * * * cd /var/www/madinup && php artisan schedule:run >> /dev/null 2>&1
-  ```
-- [ ] Verify `php artisan test` passes on the branch being deployed
-
----
-
-## 8. Rolling Back
-
-```bash
-# In Coolify UI → Deployments → click any previous deployment → Rollback
-# Or via git:
-git revert HEAD
-git push origin main
-```
-
----
-
-*Last updated: November 2026 — target platform changed from InfinityFree FTP to Hetzner + Coolify + Cloudflare.*
+*Last updated: December 2026.*
