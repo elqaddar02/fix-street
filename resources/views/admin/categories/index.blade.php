@@ -34,7 +34,7 @@
                     @forelse($categories as $category)
                         <tr class="grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-slate-50 transition-colors xl:table-row xl:p-0">
                             <td class="col-span-2 min-w-0 xl:px-3 xl:py-4 xl:whitespace-nowrap">
-                                <span class="text-sm font-medium text-slate-900">{{ $category->name }}</span>
+                                <span class="text-sm font-medium text-slate-900">{{ $category->display_name }}</span>
                             </td>
                             <td class="col-span-2 col-start-1 min-w-0 xl:px-3 xl:py-4 xl:whitespace-nowrap">
                                 <span class="text-sm text-slate-600">{{ $category->name_ar ?? '-' }}</span>
@@ -61,7 +61,7 @@
                                         {{ __('admin.delete') }}
                                     </span>
                                 @else
-                                    <form action="{{ route('admin.categories.destroy', $category) }}" method="POST" class="inline-flex items-center" onsubmit="return confirm(@js(__('admin.confirm_delete_category', ['name' => $category->name])))">
+                                    <form action="{{ route('admin.categories.destroy', $category) }}" method="POST" class="inline-flex items-center" onsubmit="return confirm(@js(__('admin.confirm_delete_category', ['name' => $category->display_name])))">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="inline-flex items-center px-3 py-2 text-sm font-medium text-red-600 xl:py-1 hover:text-red-700">

@@ -494,6 +494,7 @@
     "admin.select_all": "Select all",
     "admin.name": "Name",
     "admin.name_ar": "Name (Arabic)",
+    "admin.name_en": "Name (English)",
     "admin.name_fr": "Name (French)",
     "admin.name_ar_short": "Arabic name",
     "admin.email": "Email",

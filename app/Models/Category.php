@@ -10,7 +10,7 @@ class Category extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'name_ar'];
+    protected $fillable = ['name', 'name_fr', 'name_ar'];
 
     public function reports()
     {
@@ -23,8 +23,11 @@ class Category extends Model
         if ($locale === 'ar' && $this->name_ar) {
             return $this->name_ar;
         }
-        // The table has no French column: the standard categories are translated
-        // in fr.json, and one an admin added shows the name they gave it.
+        if ($locale === 'fr' && $this->name_fr) {
+            return $this->name_fr;
+        }
+        // No French name given: the standard categories are also translated in
+        // fr.json, and any other shows its main name.
         if ($locale === 'fr' && Lang::has("category.{$this->name}", 'fr', false)) {
             return __("category.{$this->name}");
         }
