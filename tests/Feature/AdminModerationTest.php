@@ -119,4 +119,19 @@ class AdminModerationTest extends TestCase
         Storage::disk('public')->assertMissing(self::PHOTO);
         $this->assertDatabaseHas('audit_logs', ['action' => 'Delete', 'model' => 'Report', 'model_id' => $report->id]);
     }
+
+    public function test_the_rejection_question_is_a_sentence_in_every_language(): void
+    {
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
+
+        foreach (['en', 'fr', 'ar'] as $locale) {
+            $html = $this->actingAs($admin)->withSession(['locale' => $locale])->get(route('admin.reports.index'))->assertOk()->getContent();
+            preg_match('/id="admin-i18n">(.*?)<\/script>/s', $html, $match);
+            $question = json_decode($match[1], true)['prompt_rejection_reason'] ?? null;
+
+            $this->assertSame(trans('prompt_rejection_reason', [], $locale), $question);
+            $this->assertNotSame('prompt_rejection_reason', $question);
+        }
+    }
 }
