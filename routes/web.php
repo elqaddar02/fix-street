@@ -158,3 +158,7 @@ Route::middleware(['auth', \App\Http\Middleware\AdminMiddleware::class])->prefix
 Route::get('/language/{language}', [App\Http\Controllers\LanguageController::class, 'switchLanguage'])->name('language.switch');
 
 require __DIR__.'/auth.php';
+
+// An unknown address matches no route, so no session either: without this the
+// "page not found" page would forget the visitor's language and sign-in.
+Route::fallback(fn () => abort(404));
