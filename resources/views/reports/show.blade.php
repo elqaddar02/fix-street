@@ -11,7 +11,7 @@
     $cardTitle = 'text-base font-semibold text-gray-900';
 @endphp
 
-<x-app-layout>
+<x-app-layout :title="$title">
     <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <header class="mb-6">
             <a href="{{ route('reports.index') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 transition-colors hover:text-gray-900">

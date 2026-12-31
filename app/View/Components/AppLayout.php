@@ -8,6 +8,13 @@ use Illuminate\View\View;
 class AppLayout extends Component
 {
     /**
+     * @param  string|null  $title  Browser tab title for the page, e.g. "My Reports - Madinup".
+     */
+    public function __construct(public ?string $title = null)
+    {
+    }
+
+    /**
      * Get the view / contents that represents the component.
      */
     public function render(): View

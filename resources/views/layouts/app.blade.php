@@ -7,6 +7,7 @@
         <meta name="description" content="Report street problems and help improve your city with Madinup.">
 
         <title>{{ $title ?? config('app.name', 'Madinup') }}</title>
+        @include('layouts.favicon')
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">

@@ -1,6 +1,6 @@
 @php($title = __('Madinup - Independent Citizen Platform for Street Problems'))
 
-<x-app-layout>
+<x-app-layout :title="$title">
     @include('home.styles')
 
     <!-- Hero Section -->
