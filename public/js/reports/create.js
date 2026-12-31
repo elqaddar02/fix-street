@@ -325,6 +325,18 @@ if (editLocationBtn) {
 // against the server (same resolver store() uses) and routes the result to
 // wherever it belongs depending on both the source and the current mode.
 let resolveRequestId = 0;
+
+// The line under the area selects. A pin outside the covered cities means the
+// report will be refused, so that one reads as a warning, not as a quiet hint.
+const AREA_HINT_CLASSES = 'mt-3 text-sm text-gray-500';
+const AREA_WARNING_CLASSES = 'mt-3 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700';
+function showAreaLine(message, isWarning = false) {
+    const areaEl = document.getElementById('location-area');
+    if (!areaEl) return;
+    areaEl.className = isWarning ? AREA_WARNING_CLASSES : AREA_HINT_CLASSES;
+    areaEl.textContent = message;
+}
+
 function applyResolvedLocation(lat, lng, source) {
     const requestId = ++resolveRequestId;
     const areaEl = document.getElementById('location-area');
@@ -337,9 +349,8 @@ function applyResolvedLocation(lat, lng, source) {
         clearChosenArea();
     }
 
-    if (locationMode === 'manual' && areaEl) {
-        areaEl.textContent = window.reportConfig.translations.checkingArea;
-        areaEl.classList.remove('hidden');
+    if (locationMode === 'manual') {
+        showAreaLine(window.reportConfig.translations.checkingArea);
     }
 
     fetch(`${window.reportConfig.resolveUrl}?lat=${lat}&lng=${lng}`, {
@@ -353,10 +364,7 @@ function applyResolvedLocation(lat, lng, source) {
                 if (source === 'photo') {
                     setLocationStatus('nophoto', window.reportConfig.translations.outsideArea);
                 }
-                if (areaEl) {
-                    areaEl.textContent = window.reportConfig.translations.outsideArea;
-                    areaEl.classList.remove('hidden');
-                }
+                showAreaLine(window.reportConfig.translations.outsideArea, true);
                 return;
             }
 
@@ -375,6 +383,7 @@ function applyResolvedLocation(lat, lng, source) {
                 // The pin moved while already locked (drag/click correction):
                 // stay locked, just correct what it's locked to.
                 updateAutoPanelValues(resolved, data.city, data.district, data.quartier);
+                if (areaEl) areaEl.classList.add('hidden');
                 return;
             }
 
@@ -390,17 +399,15 @@ function applyResolvedLocation(lat, lng, source) {
             // selects follow it too, unless the citizen picked an area after
             // the pin was last moved (then the pin followed that choice).
             lastResolved = resolved;
-            if (areaEl) {
-                const parts = [data.city, data.district, data.quartier].filter(Boolean);
-                if (parts.length === 0) {
-                    areaEl.textContent = window.reportConfig.translations.areaUnknown;
-                } else {
-                    let label = parts.join(' · ');
-                    if (!data.district) {
-                        label += ` — ${window.reportConfig.translations.cityLevelOnly}`;
-                    }
-                    areaEl.textContent = label;
+            const parts = [data.city, data.district, data.quartier].filter(Boolean);
+            if (parts.length === 0) {
+                showAreaLine(window.reportConfig.translations.areaUnknown);
+            } else {
+                let label = parts.join(' · ');
+                if (!data.district) {
+                    label += ` — ${window.reportConfig.translations.cityLevelOnly}`;
                 }
+                showAreaLine(label);
             }
             if (!userEditedManualSelects) {
                 preFillManualSelects(resolved);

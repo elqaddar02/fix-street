@@ -200,7 +200,7 @@
                 </div>
             </fieldset>
 
-            <p id="location-area" class="mt-3 hidden text-sm text-gray-500"></p>
+            <p id="location-area" role="status" class="mt-3 hidden text-sm text-gray-500"></p>
 
             {{-- Leaflet's layers use z-indexes up to 1000: isolated, they can't cover the header, menu or tab bar. --}}
             <div id="map" class="mt-4 h-80 w-full rounded-lg border border-gray-200" style="isolation: isolate"></div>
