@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\City;
 use App\Models\Report;
 use App\Services\PublicUploadService;
+use App\Services\StatusEmails;
 use Illuminate\Http\Request;
 
 class ReportController extends Controller
@@ -17,8 +18,10 @@ class ReportController extends Controller
 
     public const STATUSES = ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'REJECTED'];
 
-    public function __construct(private readonly PublicUploadService $uploads)
-    {
+    public function __construct(
+        private readonly PublicUploadService $uploads,
+        private readonly StatusEmails $statusEmails,
+    ) {
     }
 
     public function index(Request $request)
@@ -107,6 +110,7 @@ class ReportController extends Controller
                 $desc .= " (" . $report->rejection_reason . ")";
             }
             logAdminAction('Status', 'Report', $report->id, $desc);
+            $this->statusEmails->changed($report, $previous);
         }
 
         return $this->statusResponse(
@@ -133,7 +137,14 @@ class ReportController extends Controller
             logAdminAction('Status', 'Report', $report->id, "{$report->status} → {$status} (bulk)");
         }
 
-        $updatedCount = Report::whereIn('id', $reports->pluck('id'))->update(['status' => $status]);
+        // An old rejection reason doesn't belong to the new status.
+        $updatedCount = Report::whereIn('id', $reports->pluck('id'))->update(['status' => $status, 'rejection_reason' => null]);
+
+        foreach ($reports as $report) {
+            $previous = $report->status;
+            $report->status = $status;
+            $this->statusEmails->changed($report, $previous);
+        }
 
         return back()->with('success', __('admin.flash_bulk_status', ['count' => $updatedCount]));
     }

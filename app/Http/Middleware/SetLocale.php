@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,6 +20,12 @@ class SetLocale
         
         if (in_array($locale, ['en', 'fr', 'ar'])) {
             app()->setLocale($locale);
+
+            // Remembered for emails sent when the person isn't here.
+            $user = $request->user();
+            if ($user && $user->locale !== $locale) {
+                User::whereKey($user->id)->toBase()->update(['locale' => $locale]);
+            }
         }
         
         return $next($request);

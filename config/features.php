@@ -20,4 +20,17 @@ return [
 
     'comments' => (bool) env('FEATURE_COMMENTS', false),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Status emails
+    |--------------------------------------------------------------------------
+    |
+    | Email citizens when an admin changes their report's status. On in
+    | production only, unless FEATURE_STATUS_EMAILS says otherwise: a local
+    | copy may be set up with a real mailbox and real addresses.
+    |
+    */
+
+    'status_emails' => (bool) env('FEATURE_STATUS_EMAILS', env('APP_ENV', 'production') === 'production'),
+
 ];

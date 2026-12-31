@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
         $middleware->web(\App\Http\Middleware\SetLocale::class);
         $middleware->web(\App\Http\Middleware\EnsureUserIsActive::class);
+        $middleware->web(\App\Http\Middleware\SendDueStatusEmails::class);
         // Before route models are looked up, so that a missing report's
         // "page not found" is in the visitor's language too.
         $middleware->prependToPriorityList(
