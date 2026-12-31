@@ -2,11 +2,10 @@
     $title = $report->title . ' - Madinup';
 
     $hasImage = $report->image && file_exists(storage_path('app/public/' . $report->image));
-    $shareText = collect([$report->category?->display_name, $report->city?->display_name])->filter()->join(' · ')
-        . '. ' . __($report->status === 'RESOLVED' ? 'report.resolved_note' : 'report.confirm_hint');
     $isOwner = auth()->id() === $report->user_id;
     $districtName = $report->district ? (app()->getLocale() === 'ar' ? $report->district->name_ar : $report->district->name_fr) : null;
     $quartierName = $report->quartier ? (app()->getLocale() === 'ar' ? $report->quartier->name_ar : $report->quartier->name_fr) : null;
+    $shareText = collect([$report->category?->display_name, $report->city?->display_name, $districtName, $quartierName])->filter()->join(' · ') ?: null;
     $reportedOn = $report->created_at->copy()->locale(app()->getLocale());
 
     $card = 'rounded-xl border border-gray-200 bg-white shadow-[0_3px_12px_rgba(17,24,39,0.04)]';
