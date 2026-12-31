@@ -7,3 +7,14 @@
 [x-cloak] {
     display: none !important;
 }
+
+/* The forms plugin always draws a select's arrow on the right, with room for
+   it there. In Arabic that is where the text starts, so mirror both. :where()
+   keeps this as weak as the plugin's own rule, so padding classes still win. */
+@layer base {
+    :where([dir='rtl']) select:where(:not([multiple])) {
+        background-position: left 0.5rem center;
+        padding-left: 2.5rem;
+        padding-right: 0.75rem;
+    }
+}
