@@ -134,7 +134,7 @@
                     Desktop only; phones get the sticky bar below.
                 --}}
                 <section class="{{ $card }} hidden p-5 sm:p-6 lg:block">
-                    <p class="text-sm text-gray-500">{{ __($isResolved ? 'report.resolved_note' : 'report.confirm_hint') }}</p>
+                    <p class="text-sm text-gray-500">{{ __($isResolved ? 'report.resolved_note' : ($isOwner ? 'report.own_report_note' : 'report.confirm_hint')) }}</p>
                     @if($canConfirm)
                         <div x-data="reportLike({{ $report->id }}, @js($userHasLiked), {{ $report->likes_count ?? 0 }})" class="mt-4">
                             <button type="button" @click="toggle()" :disabled="loading"
@@ -151,9 +151,6 @@
                         <p class="mt-4 text-center text-sm font-medium text-gray-700">
                             {{ trans_choice('report.confirmations_count', $report->likes_count ?? 0, ['count' => $report->likes_count ?? 0]) }}
                         </p>
-                        @if($isOwner && ! $isResolved)
-                            <p class="mt-1 text-center text-xs text-gray-500">{{ __('report.own_report_note') }}</p>
-                        @endif
                     @else
                         <a href="{{ $guestConfirmUrl }}" class="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-red-700">
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $checkIcon }}"/></svg>
