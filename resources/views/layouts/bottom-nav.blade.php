@@ -14,21 +14,21 @@
         // Admins moderate rather than report: no "+", and their space is the admin panel.
         ? [
             ['route' => 'home', 'label' => __('nav.home'), 'icon' => 'home', 'active' => request()->routeIs('home')],
-            ['route' => 'reports.index', 'label' => __('nav.all_reports'), 'icon' => 'list', 'active' => request()->routeIs('reports.index', 'reports.show')],
+            ['route' => 'reports.index', 'label' => __('nav.all_reports_tab'), 'icon' => 'list', 'active' => request()->routeIs('reports.index', 'reports.show')],
             ['route' => 'admin.dashboard', 'label' => __('nav.admin_panel'), 'icon' => 'grid', 'active' => false],
             ['route' => 'profile.edit', 'label' => __('nav.profile_tab'), 'icon' => 'user', 'active' => request()->routeIs('profile.*')],
         ]
         : (auth()->check()
         ? [
             ['route' => 'home', 'label' => __('nav.home'), 'icon' => 'home', 'active' => request()->routeIs('home')],
-            ['route' => 'reports.index', 'label' => __('nav.all_reports'), 'icon' => 'list', 'active' => request()->routeIs('reports.index', 'reports.show')],
+            ['route' => 'reports.index', 'label' => __('nav.all_reports_tab'), 'icon' => 'list', 'active' => request()->routeIs('reports.index', 'reports.show')],
             'new',
             ['route' => 'dashboard', 'label' => __('nav.my_reports'), 'icon' => 'grid', 'active' => request()->routeIs('dashboard', 'reports.edit')],
             ['route' => 'profile.edit', 'label' => __('nav.profile_tab'), 'icon' => 'user', 'active' => request()->routeIs('profile.*')],
         ]
         : [
             ['route' => 'home', 'label' => __('nav.home'), 'icon' => 'home', 'active' => request()->routeIs('home')],
-            ['route' => 'reports.index', 'label' => __('nav.all_reports'), 'icon' => 'list', 'active' => request()->routeIs('reports.index', 'reports.show')],
+            ['route' => 'reports.index', 'label' => __('nav.all_reports_tab'), 'icon' => 'list', 'active' => request()->routeIs('reports.index', 'reports.show')],
             'new',
             ['route' => 'help', 'label' => __('nav.help'), 'icon' => 'help', 'active' => request()->routeIs('help')],
             ['route' => 'login', 'label' => __('Log in'), 'icon' => 'login', 'active' => request()->routeIs('login')],
