@@ -33,5 +33,34 @@
             <a href="{{ route('admin.users.index') }}" class="rounded-lg bg-slate-200 px-4 py-2 text-sm">{{ __('admin.back') }}</a>
         </div>
     </div>
+
+    <section class="rounded-xl border border-slate-200 bg-white p-6">
+        <div class="mb-4 flex items-baseline justify-between gap-3">
+            <h3 class="text-sm font-semibold">{{ __('admin.reports') }}</h3>
+            <span class="text-xs text-slate-500">{{ __('admin.reports_count', ['count' => $user->reports_count]) }}</span>
+        </div>
+
+        <ul class="divide-y divide-slate-100">
+            @forelse($reports as $report)
+                <li>
+                    <a href="{{ route('admin.reports.show', $report) }}" class="-mx-2 flex items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-slate-50">
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate text-sm font-medium">{{ $report->title }}</p>
+                            <p class="truncate text-xs text-slate-500">
+                                {{ $report->category->display_name ?? '—' }} · {{ $report->city->display_name ?? '—' }} · {{ $report->created_at->format('d/m/Y') }}
+                            </p>
+                        </div>
+                        <x-admin.status-pill :status="$report->status" />
+                    </a>
+                </li>
+            @empty
+                <li class="py-8 text-center text-sm text-slate-400">{{ __('admin.no_reports') }}</li>
+            @endforelse
+        </ul>
+
+        @if($reports->hasPages())
+            <div class="mt-4 border-t border-slate-200 pt-3">{{ $reports->links() }}</div>
+        @endif
+    </section>
 </div>
 @endsection
