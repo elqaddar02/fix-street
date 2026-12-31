@@ -17,16 +17,15 @@
     $hasCurrentImage = $report?->image && file_exists(storage_path('app/public/' . $report->image));
 @endphp
 
-@if ($errors->any())
-    <div class="mb-6 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">
-        <p class="font-semibold">{{ __('Please fix the following errors:') }}</p>
-        <ul class="mt-1.5 list-inside list-disc space-y-0.5">
-            @foreach ($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
-@endif
+{{-- Also filled in by create.js, which shows a refusal without reloading the page. --}}
+<div id="form-errors" @class(['mb-6 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800', 'hidden' => ! $errors->any()]) style="scroll-margin-top: 5rem" role="alert">
+    <p id="form-errors-heading" class="font-semibold">{{ __('Please fix the following errors:') }}</p>
+    <ul id="form-errors-list" class="mt-1.5 list-inside list-disc space-y-0.5">
+        @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+</div>
 
 <div class="divide-y divide-gray-200 rounded-xl border border-gray-200 bg-white shadow-[0_3px_12px_rgba(17,24,39,0.04)]">
 

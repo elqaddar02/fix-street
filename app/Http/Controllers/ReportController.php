@@ -192,7 +192,7 @@ class ReportController extends Controller
 
         Report::create($validated);
 
-        return redirect()->route('dashboard')->with('success', __('flash.report_created'));
+        return $this->saved($request, __('flash.report_created'));
     }
 
     public function show(Report $report)
@@ -283,7 +283,7 @@ class ReportController extends Controller
 
         $report->update($validated);
 
-        return redirect()->route('dashboard')->with('success', __('flash.report_updated'));
+        return $this->saved($request, __('flash.report_updated'));
     }
 
     public function destroy(Report $report)
@@ -302,6 +302,22 @@ class ReportController extends Controller
         $report->delete();
 
         return redirect()->route('dashboard')->with('success', __('flash.report_deleted'));
+    }
+
+    /**
+     * To the dashboard with a confirmation. The report form sends itself in the
+     * background, to keep the chosen photo on screen if it is refused, and is
+     * told where to go instead of being redirected.
+     */
+    private function saved(Request $request, string $message)
+    {
+        if ($request->expectsJson()) {
+            $request->session()->flash('success', $message);
+
+            return response()->json(['redirect' => route('dashboard')]);
+        }
+
+        return redirect()->route('dashboard')->with('success', $message);
     }
 
     /**

@@ -19,6 +19,7 @@
             photoMissing: @json(__('validation.image_missing')),
             imageTypes: @json(__('validation.image_types')),
             imageSize: @json(__('validation.image_size')),
+            submitFailed: @json(__('report.submit_failed')),
             imageUnreadable: @json(__('validation.image_unreadable')),
             gettingLocation: "{{ __('Getting location...') }}",
             useMyLocation: "{{ __('Use My Location') }}",

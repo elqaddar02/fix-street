@@ -328,6 +328,7 @@
     "validation.image_types": "يجب أن تكون الصورة من نوع JPG أو JPEG أو PNG.",
     "validation.image_size": "لا يجب أن يتجاوز حجم الصورة 6 ميجابايت.",
     "validation.image_unreadable": "تعذّرت قراءة هذه الصورة. يرجى اختيار صورة بصيغة JPG أو PNG.",
+    "report.submit_failed": "تعذّر إرسال بلاغك. صورتك ما زالت محفوظة هنا، حاول مرة أخرى.",
     "validation.latitude_required": "حقل خط العرض مطلوب.",
     "validation.latitude_numeric": "يجب أن يكون خط العرض رقماً.",
     "validation.latitude_range": "يجب أن يكون خط العرض بين -90 و 90.",

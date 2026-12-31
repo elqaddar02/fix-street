@@ -350,6 +350,7 @@
     "validation.image_types": "Image doit être un fichier JPG, JPEG ou PNG.",
     "validation.image_size": "La taille de ne doit pas dépasser 6 Mo.",
     "validation.image_unreadable": "Cette photo n'a pas pu être lue. Veuillez choisir une image JPG ou PNG.",
+    "report.submit_failed": "Impossible d’envoyer votre signalement. Votre photo est toujours là, veuillez réessayer.",
     "validation.latitude_required": "Le champ latitude est obligatoire.",
     "validation.latitude_numeric": "La latitude doit être un nombre.",
     "validation.latitude_range": "La latitude doit être comprise entre -90 et 90.",

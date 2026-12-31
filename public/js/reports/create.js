@@ -114,8 +114,81 @@ imageInput?.form?.addEventListener('submit', (event) => {
         event.preventDefault();
         showImageAlert(window.reportConfig.translations.photoMissing);
         imageInput.closest('section, div')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
     }
+
+    event.preventDefault();
+    sendReport(imageInput.form);
 });
+
+// Sent in the background rather than by a page load: browsers never refill a
+// file input, so a reload after a refusal would make the citizen pick (or
+// retake) the photo. The form simply stays as it is, photo and pin included.
+let sending = false;
+async function sendReport(form) {
+    if (sending) return;
+    sending = true;
+    const button = form.querySelector('[type="submit"]');
+    if (button) button.disabled = true;
+    showFormErrors([]);
+
+    let leaving = false;
+    try {
+        const response = await fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: { 'Accept': 'application/json' },
+        });
+
+        if (response.ok) {
+            const { redirect } = await response.json();
+            leaving = true;
+            window.location.assign(redirect);
+        } else if (response.status === 422) {
+            const { errors } = await response.json();
+            showFormErrors(Object.values(errors).flat());
+        } else if ([401, 403, 419].includes(response.status)) {
+            // Signed out, expired or not allowed: trying again can't help, and
+            // the server already has a page or a redirect for each of these.
+            leaving = true;
+            form.submit();
+        } else {
+            throw new Error(`Unexpected status ${response.status}`);
+        }
+    } catch (error) {
+        console.error('Sending the report failed:', error);
+        showFormErrors([window.reportConfig.translations.submitFailed], false);
+    } finally {
+        if (!leaving) {
+            sending = false;
+            if (button) button.disabled = false;
+        }
+    }
+}
+
+// Coming back with the browser's back button restores the page as it was left.
+window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    sending = false;
+    const button = imageInput?.form?.querySelector('[type="submit"]');
+    if (button) button.disabled = false;
+});
+
+// The "please fix" heading only fits errors the citizen can fix.
+function showFormErrors(messages, fixable = true) {
+    const box = document.getElementById('form-errors');
+    const list = document.getElementById('form-errors-list');
+    if (!box || !list) return;
+
+    list.replaceChildren(...messages.map((message) => {
+        const item = document.createElement('li');
+        item.textContent = message;
+        return item;
+    }));
+    document.getElementById('form-errors-heading')?.classList.toggle('hidden', !fixable);
+    box.classList.toggle('hidden', messages.length === 0);
+    if (messages.length) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 
 const imageAlert = document.getElementById('image-alert');
 const imageAlertText = document.getElementById('image-alert-text');
