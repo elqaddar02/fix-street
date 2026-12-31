@@ -15,7 +15,7 @@
     $card = 'rounded-xl border border-slate-200 bg-white';
     $cardTitle = 'text-sm font-semibold text-slate-900';
     $ref = '#' . str_pad((string) $report->id, 6, '0', STR_PAD_LEFT);
-    $historyLabels = ['Status' => __('admin.history_status'), 'Delete' => __('admin.history_deleted'), 'Update' => __('admin.history_updated'), 'Create' => __('admin.history_created')];
+    $historyLabels = ['Status' => __('admin.history_status'), 'Delete' => __('admin.history_deleted'), 'Update' => __('admin.history_updated'), 'Create' => __('admin.history_created'), 'Restore' => __('admin.history_restored')];
 @endphp
 
 @section('content')

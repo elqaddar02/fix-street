@@ -64,7 +64,7 @@ class CityController extends Controller
     {
         // Deleting used to take every report in the city with it. A city that's
         // in use can be deactivated instead, which hides it from the report form.
-        $reports = $city->reports()->count();
+        $reports = $city->reports()->withTrashed()->count();
         $dossiers = \App\Models\Dossier::where('city_id', $city->id)->count();
 
         if ($reports > 0 || $dossiers > 0) {

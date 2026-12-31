@@ -105,6 +105,9 @@ Route::middleware(['auth', \App\Http\Middleware\AdminMiddleware::class])->prefix
 
     Route::get('/reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
     Route::post('/reports/bulk-status', [\App\Http\Controllers\Admin\ReportController::class, 'bulkUpdateStatus'])->name('reports.bulkUpdateStatus');
+    Route::get('/reports/deleted', [\App\Http\Controllers\Admin\ReportController::class, 'deleted'])->name('reports.deleted');
+    Route::patch('/reports/{report}/restore', [\App\Http\Controllers\Admin\ReportController::class, 'restore'])->withTrashed()->name('reports.restore');
+    Route::delete('/reports/{report}/permanent', [\App\Http\Controllers\Admin\ReportController::class, 'forceDestroy'])->withTrashed()->name('reports.forceDestroy');
     Route::get('/reports/{report}', [\App\Http\Controllers\Admin\ReportController::class, 'show'])->name('reports.show');
 
 

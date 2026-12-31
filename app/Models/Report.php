@@ -4,10 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Report extends Model
 {
-    use HasFactory;
+    // Reports an admin deletes can be restored; deleted ones disappear everywhere else.
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'title',

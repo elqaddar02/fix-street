@@ -302,9 +302,11 @@ class ReportController extends Controller
             abort(403, __('report.cannot_delete_resolved'));
         }
 
+        // Their own report, so gone for good, photo included. Only what an
+        // admin deletes can be restored.
         $this->uploads->delete($report->image);
 
-        $report->delete();
+        $report->forceDelete();
 
         return redirect()->route('dashboard')->with('success', __('flash.report_deleted'));
     }
