@@ -41,8 +41,9 @@
     {{-- List --}}
     <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div class="relative overflow-x-auto">
-            <table class="min-w-full text-start">
-                <thead>
+            {{-- Below md the rows stack into cards, so Edit and Delete are never off-screen. --}}
+            <table class="block min-w-full text-start md:table">
+                <thead class="hidden md:table-header-group">
                     <tr class="border-b border-slate-200 bg-slate-50/80">
                         <th scope="col" class="px-6 py-3 text-start text-xs font-semibold uppercase tracking-wide text-slate-500">{{ __('admin.name') }}</th>
                         <th scope="col" class="px-6 py-3 text-start text-xs font-semibold uppercase tracking-wide text-slate-500">{{ __('admin.reports') }}</th>
@@ -50,25 +51,25 @@
                         <th scope="col" class="px-6 py-3 text-end text-xs font-semibold uppercase tracking-wide text-slate-500">{{ __('admin.actions') }}</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody class="block divide-y divide-slate-100 md:table-row-group">
                     @forelse($cities as $city)
-                        <tr class="transition-colors hover:bg-slate-50/60">
-                            <td class="px-6 py-3.5">
+                        <tr class="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-3 transition-colors hover:bg-slate-50/60 md:table-row md:p-0">
+                            <td class="order-1 min-w-0 md:order-none md:px-6 md:py-3.5">
                                 <span class="block text-sm font-medium">{{ $city->name }}</span>
                                 <a href="{{ route('admin.cities.places', $city) }}" @class(['text-xs font-medium hover:underline', 'text-red-700' => $city->districts_count, 'text-slate-400 hover:text-slate-700' => ! $city->districts_count])>
                                     {{ $city->districts_count ? __('admin.districts_count', ['count' => $city->districts_count]) : __('admin.districts_add') }}
                                 </a>
                             </td>
-                            <td class="px-6 py-3.5 text-sm tabular-nums text-slate-600">{{ $city->reports_count }}</td>
-                            <td class="px-6 py-3.5">
+                            <td class="order-3 text-xs tabular-nums text-slate-500 md:order-none md:px-6 md:py-3.5 md:text-sm md:text-slate-600"><span class="md:hidden">{{ __('admin.reports_count', ['count' => $city->reports_count]) }}</span><span class="hidden md:inline">{{ $city->reports_count }}</span></td>
+                            <td class="order-4 justify-self-end md:order-none md:px-6 md:py-3.5">
                                 <x-admin.status-toggle
                                     :action="route('admin.cities.updateStatus', $city)"
                                     :active="(bool) $city->active"
                                     :label="$city->name"
                                     feminine />
                             </td>
-                            <td class="px-6 py-3.5">
-                                <div class="flex items-center justify-end gap-1">
+                            <td class="order-2 md:order-none md:px-6 md:py-3.5">
+                                <div class="-me-2 flex items-center justify-end gap-1 md:me-0">
                                     <a href="{{ route('admin.cities.edit', $city) }}"
                                        class="rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
                                        title="{{ __('admin.edit') }}">
@@ -97,8 +98,8 @@
                             </td>
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="4" class="px-6 py-16 text-center">
+                        <tr class="block md:table-row">
+                            <td colspan="4" class="block md:table-cell px-6 py-16 text-center">
                                 <p class="text-sm font-medium text-slate-600">{{ __('admin.cities_empty') }}</p>
                                 <p class="mt-1 text-sm text-slate-400">{{ __('admin.cities_empty_hint') }}</p>
                             </td>
