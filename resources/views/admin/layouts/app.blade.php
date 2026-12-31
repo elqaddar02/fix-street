@@ -35,8 +35,10 @@
          class="fixed inset-0 z-30 bg-slate-900/40 backdrop-blur-sm lg:hidden"
          style="display: none"></div>
 
-    <aside :class="open ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full'"
-           class="fixed inset-y-0 start-0 z-40 flex w-64 shrink-0 flex-col border-e border-slate-200 bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:rtl:translate-x-0">
+    {{-- Closed in the plain HTML too, so it doesn't flash open while the script loads.
+         The object form lets Alpine take those classes off again when it opens. --}}
+    <aside :class="{ 'translate-x-0': open, '-translate-x-full rtl:translate-x-full': ! open }"
+           class="-translate-x-full rtl:translate-x-full fixed inset-y-0 start-0 z-40 flex w-64 shrink-0 flex-col border-e border-slate-200 bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:rtl:translate-x-0">
 
         <div class="flex h-16 items-center gap-3 border-b border-slate-100 px-5">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5">
@@ -66,6 +68,12 @@
                     {{ $item['label'] }}
                 </a>
             @endforeach
+
+            {{-- The header has this link from sm up; on a phone there's only room for it here. --}}
+            <a href="{{ route('home') }}" class="group !mt-4 flex items-center gap-3 rounded-lg border-t border-slate-100 px-3 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 sm:hidden">
+                <svg class="h-[18px] w-[18px] shrink-0 text-slate-400 group-hover:text-slate-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                {{ __('admin.view_site') }}
+            </a>
         </nav>
 
         <div class="border-t border-slate-100 p-3">
