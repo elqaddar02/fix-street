@@ -5,13 +5,14 @@
     $isOwner = auth()->id() === $report->user_id;
     $districtName = $report->district ? (app()->getLocale() === 'ar' ? $report->district->name_ar : $report->district->name_fr) : null;
     $quartierName = $report->quartier ? (app()->getLocale() === 'ar' ? $report->quartier->name_ar : $report->quartier->name_fr) : null;
+    $shareText = collect([$report->category?->display_name, $report->city?->display_name, $districtName, $quartierName])->filter()->join(' · ') ?: null;
     $reportedOn = $report->created_at->copy()->locale(app()->getLocale());
 
     $card = 'rounded-xl border border-gray-200 bg-white shadow-[0_3px_12px_rgba(17,24,39,0.04)]';
     $cardTitle = 'text-base font-semibold text-gray-900';
 @endphp
 
-<x-app-layout :title="$title">
+<x-app-layout :title="$title" :description="$shareText" :image="$hasImage ? asset('storage/' . $report->image) : null">
     <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <header class="mb-6">
             <a href="{{ route('reports.index') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 transition-colors hover:text-gray-900">
