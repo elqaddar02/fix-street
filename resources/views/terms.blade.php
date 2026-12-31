@@ -1,4 +1,4 @@
-@php($title = 'Terms of Service - Madinup')
+@php($title = __('Terms of Service') . ' - Madinup')
 
 <x-app-layout>
 
