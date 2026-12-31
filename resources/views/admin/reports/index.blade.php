@@ -78,12 +78,14 @@
     </form>
 
     <form method="POST" action="{{ route('admin.reports.bulkUpdateStatus') }}" id="bulk-action-form"
-          class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          class="overflow-clip rounded-xl border border-slate-200 bg-white">
         @csrf
 
-        {{-- Bulk bar: only meaningful once rows are selected, so it stays out of the way until then. --}}
+        {{-- Bulk bar: only meaningful once rows are selected, so it stays out of the way until then.
+             Sticks under the page header, so it's in reach from any row. The form clips instead of
+             hiding its overflow: overflow-hidden would switch sticky off. --}}
         <div id="bulk-bar"
-             class="hidden flex-wrap items-center gap-3 border-b border-slate-200 bg-slate-50 px-6 py-3">
+             class="sticky top-16 z-10 hidden flex-wrap items-center gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3 md:px-6">
             <span class="text-sm font-medium text-slate-700">
                 <span id="bulk-count">0</span> {{ __('admin.selected') }}
             </span>
