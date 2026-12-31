@@ -358,7 +358,8 @@ async function initCharts() {
         // Plain day labels: a datetime axis squeezes each bar to a hairline.
         xaxis: {
             categories: data.activity.map((d) => shortDay(d.date)),
-            tickAmount: 6,
+            // A phone only has room for a few dates before they run into each other.
+            tickAmount: window.innerWidth < 640 ? 3 : 6,
             labels: { rotate: 0, hideOverlappingLabels: true, style: { colors: '#94a3b8', fontSize: '11px' } },
             tooltip: { enabled: false },
             axisBorder: { show: false },
