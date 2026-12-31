@@ -221,6 +221,18 @@ function initStatusSelects() {
         select.addEventListener('change', async () => {
             const chosen = select.value;
             const priorValue = previous;
+
+            // Asked before anything is saved: Cancel means "don't reject",
+            // while an empty answer rejects without a reason (it's optional).
+            let reason = null;
+            if (chosen === 'REJECTED') {
+                reason = prompt(t('prompt_rejection_reason'));
+                if (reason === null) {
+                    select.value = priorValue;
+                    return;
+                }
+            }
+
             previous = chosen;
             select.disabled = true;
             paintSelect(select);
@@ -232,11 +244,8 @@ function initStatusSelects() {
             body.set('_method', 'PATCH');
             body.set(select.name, chosen);
 
-            if (chosen === 'REJECTED') {
-                const reason = prompt(t('prompt_rejection_reason'));
-                if (reason) {
-                    body.set('rejection_reason', reason.trim());
-                }
+            if (reason) {
+                body.set('rejection_reason', reason.trim());
             }
 
             try {
