@@ -96,7 +96,7 @@ class PlaceController extends Controller
 
     public function destroyDistrict(District $district)
     {
-        $reports = $district->reports()->count();
+        $reports = $district->reports()->withTrashed()->count();
         $dossiers = Dossier::where('district_id', $district->id)->count();
         $quartiers = $district->quartiers()->count();
 
@@ -182,7 +182,7 @@ class PlaceController extends Controller
 
     public function destroyQuartier(Quartier $quartier)
     {
-        $reports = $quartier->reports()->count();
+        $reports = $quartier->reports()->withTrashed()->count();
         $dossiers = Dossier::where('quartier_id', $quartier->id)->count();
 
         if ($reports > 0 || $dossiers > 0) {

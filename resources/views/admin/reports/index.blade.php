@@ -20,6 +20,7 @@
             <h2 class="text-2xl font-bold tracking-tight">{{ __('admin.reports') }}</h2>
             <p class="mt-1 text-sm text-slate-500">{{ __('admin.reports_count', ['count' => $reports->total()]) }}</p>
         </div>
+        <a href="{{ route('admin.reports.deleted') }}" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900">{{ __('admin.deleted_reports') }}</a>
     </div>
 
     {{-- Filters --}}
@@ -275,7 +276,7 @@
         const deleteForm = document.getElementById('delete-report-form');
         document.querySelectorAll('[data-delete-report]').forEach((button) => {
             button.addEventListener('click', () => {
-                if (!confirm(@js(__('admin.confirm_delete_named')).replace(':name', button.dataset.deleteLabel))) return;
+                if (!confirm(@js(__('admin.confirm_delete_report')).replace(':name', button.dataset.deleteLabel))) return;
                 deleteForm.action = button.dataset.deleteReport;
                 deleteForm.submit();
             });

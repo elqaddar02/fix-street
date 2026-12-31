@@ -108,18 +108,6 @@ class AdminModerationTest extends TestCase
             ->assertDontSee('Pothole near the school');
     }
 
-    public function test_deleting_a_report_removes_its_photo_and_is_logged(): void
-    {
-        Storage::disk('public')->put(self::PHOTO, 'photo');
-        $report = $this->report(['image' => self::PHOTO]);
-
-        $this->actingAs($this->admin())->delete(route('admin.reports.destroy', $report))->assertRedirect(route('admin.reports.index'));
-
-        $this->assertModelMissing($report);
-        Storage::disk('public')->assertMissing(self::PHOTO);
-        $this->assertDatabaseHas('audit_logs', ['action' => 'Delete', 'model' => 'Report', 'model_id' => $report->id]);
-    }
-
     public function test_the_rejection_question_is_a_sentence_in_every_language(): void
     {
         $admin = User::factory()->create();

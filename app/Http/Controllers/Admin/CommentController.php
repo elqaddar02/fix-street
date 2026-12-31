@@ -11,7 +11,7 @@ class CommentController extends Controller
 {
     public function index(Request $request)
     {
-        $query = ReportComment::with(['user', 'report']);
+        $query = ReportComment::with(['user', 'report'])->whereHas('report');
 
         if ($request->has('status')) {
             $status = $request->get('status');

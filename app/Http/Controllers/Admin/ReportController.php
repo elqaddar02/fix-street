@@ -145,12 +145,40 @@ class ReportController extends Controller
             return back()->with('error', __('admin.flash_report_in_dossier'));
         }
 
-        $title = $report->title;
-        $this->uploads->delete($report->image);
+        // Kept with its photo under "Deleted reports" until restored or removed there.
         $report->delete();
 
-        logAdminAction('Delete', 'Report', $report->id, $title);
+        logAdminAction('Delete', 'Report', $report->id, $report->title);
 
         return redirect()->route('admin.reports.index')->with('success', __('admin.flash_report_deleted'));
+    }
+
+    public function deleted()
+    {
+        $reports = Report::onlyTrashed()->with('category')->latest('deleted_at')->paginate(15);
+
+        return view('admin.reports.deleted', compact('reports'));
+    }
+
+    public function restore(Report $report)
+    {
+        $report->restore();
+
+        logAdminAction('Restore', 'Report', $report->id, $report->title);
+
+        return redirect()->route('admin.reports.show', $report)->with('success', __('admin.flash_report_restored'));
+    }
+
+    public function forceDestroy(Report $report)
+    {
+        // Only from the deleted list: a live report goes through destroy() first.
+        abort_unless($report->trashed(), 404);
+
+        $this->uploads->delete($report->image);
+        $report->forceDelete();
+
+        logAdminAction('Delete', 'Report', $report->id, "{$report->title} (permanently)");
+
+        return redirect()->route('admin.reports.deleted')->with('success', __('admin.flash_report_deleted_forever'));
     }
 }

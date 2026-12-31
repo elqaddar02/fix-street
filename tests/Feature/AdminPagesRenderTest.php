@@ -87,6 +87,7 @@ class AdminPagesRenderTest extends TestCase
         $pages = [
             route('admin.dashboard'),
             route('admin.reports.index'),
+            route('admin.reports.deleted'),
             route('admin.reports.show', $report),
             route('admin.users.index'),
             route('admin.users.show', $admin),

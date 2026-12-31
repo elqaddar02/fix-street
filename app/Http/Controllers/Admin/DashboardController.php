@@ -39,10 +39,10 @@ class DashboardController extends Controller
         $rejectedReports = Report::where('status', 'REJECTED')->count();
 
         // Comment statistics
-        $totalComments = ReportComment::count();
-        $pendingComments = ReportComment::whereNull('approved')->count();
+        $totalComments = ReportComment::whereHas('report')->count();
+        $pendingComments = ReportComment::whereHas('report')->whereNull('approved')->count();
         // Shown instead of comments while that feature is switched off.
-        $totalConfirmations = ReportLike::count();
+        $totalConfirmations = ReportLike::whereHas('report')->count();
 
         // Status counts for chart
         $statusCounts = [

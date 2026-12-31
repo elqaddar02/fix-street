@@ -54,7 +54,8 @@ class CategoryController extends Controller
     public function destroy(Category $category)
     {
         // Deleting used to take every report in the category with it.
-        if (($count = $category->reports()->count()) > 0) {
+        // Deleted reports count too: they can be restored, and still belong here.
+        if (($count = $category->reports()->withTrashed()->count()) > 0) {
             return back()->with('error', __('admin.flash_category_in_use', ['name' => $category->name, 'count' => $count]));
         }
 
